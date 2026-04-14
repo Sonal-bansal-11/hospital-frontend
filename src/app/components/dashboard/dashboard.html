@@ -1,0 +1,156 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow-sm">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="#">🏥 HMS Dashboard</a>
+    <div class="d-flex">
+      <button class="btn btn-outline-light btn-sm" (click)="logout()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container pb-5">
+  <ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+      <a class="nav-link fw-bold" [class.active]="activeTab() === 'patients'" (click)="switchTab('patients')" style="cursor: pointer;">Patients</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link fw-bold" [class.active]="activeTab() === 'doctors'" (click)="switchTab('doctors')" style="cursor: pointer;">Doctors</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link fw-bold" [class.active]="activeTab() === 'appointments'" (click)="switchTab('appointments')" style="cursor: pointer;">Appointments</a>
+    </li>
+  </ul>
+
+  @if (activeTab() === 'patients') {
+  <div class="row fade-in">
+    <div class="col-md-4 mb-4">
+      <div class="card shadow-sm border-0 border-top border-primary border-3">
+        <div class="card-body">
+          <h5 class="card-title text-primary">{{ isEditingPatient() ? 'Edit Patient' : 'Register Patient' }}</h5>
+          <form (ngSubmit)="submitPatient()" #pForm="ngForm">
+            <div class="mb-2"><label class="form-label small">Name</label><input type="text" class="form-control form-control-sm" name="name" [(ngModel)]="patientForm.name" required></div>
+            <div class="row mb-2">
+              <div class="col-6"><label class="form-label small">Age</label><input type="number" class="form-control form-control-sm" name="age" [(ngModel)]="patientForm.age" required></div>
+              <div class="col-6"><label class="form-label small">Gender</label>
+                <select class="form-select form-select-sm" name="gender" [(ngModel)]="patientForm.gender" required>
+                  <option value="" disabled>Select...</option><option value="Male">Male</option><option value="Female">Female</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-2"><label class="form-label small">Contact</label><input type="text" class="form-control form-control-sm" name="contact" [(ngModel)]="patientForm.contactNumber" required></div>
+            <div class="mb-3"><label class="form-label small">History</label><textarea class="form-control form-control-sm" name="history" [(ngModel)]="patientForm.medicalHistory" rows="2"></textarea></div>
+            <button type="submit" class="btn btn-primary btn-sm w-100" [disabled]="!pForm.form.valid">{{ isEditingPatient() ? 'Update' : 'Save' }}</button>
+            @if (isEditingPatient()) { <button type="button" class="btn btn-secondary btn-sm w-100 mt-2" (click)="resetPatientForm()">Cancel</button> }
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-0 table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light"><tr><th>Name</th><th>Age/Gender</th><th>Contact</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+              @for (p of patients(); track p.id) {
+                <tr>
+                  <td class="fw-bold">{{ p.name }}</td><td>{{ p.age }} / {{ p.gender }}</td><td>{{ p.contactNumber }}</td>
+                  <td class="text-end">
+                    <button class="btn btn-sm btn-light text-primary me-2" (click)="editPatient(p)">Edit</button>
+                    <button class="btn btn-sm btn-light text-danger" (click)="deletePatient(p.id)">Delete</button>
+                  </td>
+                </tr>
+              } @empty { <tr><td colspan="4" class="text-center py-3 text-muted">No patients registered.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  @if (activeTab() === 'doctors') {
+  <div class="row fade-in">
+    <div class="col-md-4 mb-4">
+      <div class="card shadow-sm border-0 border-top border-success border-3">
+        <div class="card-body">
+          <h5 class="card-title text-success">Add Doctor</h5>
+          <form (ngSubmit)="submitDoctor()" #dForm="ngForm">
+            <div class="mb-2"><label class="form-label small">Name</label><input type="text" class="form-control form-control-sm" name="dName" [(ngModel)]="doctorForm.name" required></div>
+            <div class="mb-2"><label class="form-label small">Specialization</label><input type="text" class="form-control form-control-sm" name="spec" [(ngModel)]="doctorForm.specialization" required></div>
+            <div class="mb-3"><label class="form-label small">Contact</label><input type="text" class="form-control form-control-sm" name="dContact" [(ngModel)]="doctorForm.contactNumber" required></div>
+            <button type="submit" class="btn btn-success btn-sm w-100" [disabled]="!dForm.form.valid">Save Doctor</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-0 table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light"><tr><th>Doctor Name</th><th>Specialization</th><th>Contact</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+              @for (d of doctors(); track d.id) {
+                <tr>
+                  <td class="fw-bold">Dr. {{ d.name }}</td><td><span class="badge bg-light text-dark">{{ d.specialization }}</span></td><td>{{ d.contactNumber }}</td>
+                  <td class="text-end"><button class="btn btn-sm btn-light text-danger" (click)="deleteDoctor(d.id)">Remove</button></td>
+                </tr>
+              } @empty { <tr><td colspan="4" class="text-center py-3 text-muted">No doctors found.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  @if (activeTab() === 'appointments') {
+  <div class="row fade-in">
+    <div class="col-md-4 mb-4">
+      <div class="card shadow-sm border-0 border-top border-warning border-3">
+        <div class="card-body">
+          <h5 class="card-title text-warning text-dark">Book Appointment</h5>
+          <form (ngSubmit)="submitAppointment()" #aForm="ngForm">
+            <div class="mb-2">
+              <label class="form-label small">Select Patient</label>
+              <select class="form-select form-select-sm" name="patId" [(ngModel)]="appointmentForm.patientId" required>
+                <option [ngValue]="null" disabled>Choose patient...</option>
+                @for (p of patients(); track p.id) { <option [ngValue]="p.id">{{ p.name }}</option> }
+              </select>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small">Select Doctor</label>
+              <select class="form-select form-select-sm" name="docId" [(ngModel)]="appointmentForm.doctorId" required>
+                <option [ngValue]="null" disabled>Choose doctor...</option>
+                @for (d of doctors(); track d.id) { <option [ngValue]="d.id">Dr. {{ d.name }} ({{ d.specialization }})</option> }
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Date & Time</label>
+              <input type="datetime-local" class="form-control form-control-sm" name="aDate" [(ngModel)]="appointmentForm.appointmentDate" required>
+            </div>
+            <button type="submit" class="btn btn-warning btn-sm w-100 fw-bold" [disabled]="!aForm.form.valid">Book Now</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-0 table-responsive">
+          <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light"><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+              @for (a of appointments(); track a.id) {
+                <tr>
+                  <td class="fw-bold">{{ a.patientName }}</td><td>Dr. {{ a.doctorName }}</td>
+                  <td>{{ a.appointmentDate | date:'short' }}</td>
+                  <td><span class="badge bg-warning text-dark">{{ a.status }}</span></td>
+                  <td class="text-end"><button class="btn btn-sm btn-light text-danger" (click)="cancelAppointment(a.id)">Cancel</button></td>
+                </tr>
+              } @empty { <tr><td colspan="5" class="text-center py-3 text-muted">No appointments scheduled.</td></tr> }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+</div>
